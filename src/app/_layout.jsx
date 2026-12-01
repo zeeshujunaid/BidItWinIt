@@ -6,10 +6,12 @@ import Toast from "react-native-toast-message";
 import * as NavigationBar from "expo-navigation-bar";
 
 import { AuthProvider } from "./context/Authcontext";
+import { initializeSounds } from "./utils/soundManager";
 
 export default function RootLayout() {
   useEffect(() => {
     NavigationBar.setVisibilityAsync("hidden");
+    initializeSounds();
   }, []);
 
   return (

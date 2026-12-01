@@ -1,6 +1,6 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { onValue, ref } from "firebase/database";
-import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -33,6 +33,13 @@ import { db } from "./utils/Firebase";
 import { useRoomPresence } from "./Hooks/useRoomPresence";
 import { useSaveCoins } from "./Hooks/useSaveCoins";
 import { useBlockBack } from "./Hooks/useBlockBack";
+import {
+  playSound,
+  playBackgroundMusic,
+  stopBackgroundMusic,
+  playGameBackground,
+  stopGameBackground,
+} from "./utils/soundManager";
 
 const COLORS = {
   bg: "#0B1020",
@@ -55,7 +62,7 @@ export default function Game() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [imageError, setImageError] = useState(false);
-const [currentTime, setCurrentTime] = useState(Date.now());
+  const [currentTime, setCurrentTime] = useState(Date.now());
   const { user, loading: authLoading } = useAuth();
 
   // UI-only animation values
@@ -63,9 +70,23 @@ const [currentTime, setCurrentTime] = useState(Date.now());
   const timerScale = useRef(new Animated.Value(1)).current;
   const prevBid = useRef(0);
 
+  const previousResult = useRef(null);
+  const lastGavelSecond = useRef(null);
+
   useRoomPresence(roomId, user?.uid, { removeDisconnected: true });
   useSaveCoins(room, user);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (room?.status !== "playing") return;
+
+      playGameBackground();
+
+      return () => {
+        stopGameBackground();
+      };
+    }, [room?.status]),
+  );
 
   useEffect(() => {
     let active = true;
@@ -151,6 +172,24 @@ const [currentTime, setCurrentTime] = useState(Date.now());
     auctionStage = "GOING THRICE";
   }
 
+  // Gavel sound during final 5 seconds
+  useEffect(() => {
+    if (
+      room?.auctionStatus !== "bidding" ||
+      remainingSeconds > 5 ||
+      remainingSeconds <= 0
+    ) {
+      lastGavelSecond.current = null;
+      return;
+    }
+
+    if (lastGavelSecond.current === remainingSeconds) return;
+
+    lastGavelSecond.current = remainingSeconds;
+
+    playSound("gavel");
+  }, [remainingSeconds, room?.auctionStatus]);
+
   // UI-only: last seconds of the auction
   const isUrgent =
     room?.auctionStatus === "bidding" &&
@@ -176,6 +215,23 @@ const [currentTime, setCurrentTime] = useState(Date.now());
       }),
     ]).start();
   }, [currentBid]);
+
+  // Clapping sound only when an item is sold
+  useEffect(() => {
+    if (room?.auctionStatus !== "finished") return;
+
+    const resultKey = `${room.currentItemIndex}-${room.winnerId || "unsold"}`;
+
+    if (previousResult.current === resultKey) return;
+
+    previousResult.current = resultKey;
+
+    if (room.winnerId === user?.uid) {
+      playSound("win");
+    } else if (room.winnerId) {
+      playSound("clap");
+    }
+  }, [room?.auctionStatus, room?.currentItemIndex, room?.winnerId]);
 
   // UI-only: pulse the timer in the last 5 seconds
   useEffect(() => {
@@ -203,6 +259,23 @@ const [currentTime, setCurrentTime] = useState(Date.now());
     return () => loop.stop();
   }, [isUrgent]);
 
+  // // Clock ticking during final 10 seconds
+  // useEffect(() => {
+  //   if (
+  //     room?.auctionStatus !== "bidding" ||
+  //     remainingSeconds > 10 ||
+  //     remainingSeconds <= 0
+  //   ) {
+  //     previousCountdownSecond.current = null;
+  //     return;
+  //   }
+
+  //   if (previousCountdownSecond.current !== remainingSeconds) {
+  //     previousCountdownSecond.current = remainingSeconds;
+  //     playSound("countdown");
+  //   }
+  // }, [remainingSeconds, room?.auctionStatus]);
+
   // Reset image error when item changes
   useEffect(() => {
     setImageError(false);
@@ -228,6 +301,7 @@ const [currentTime, setCurrentTime] = useState(Date.now());
       const result = await placeBid(roomId, user.uid, amount);
 
       if (!result.ok) {
+        playSound("wrong");
         Toast.show({
           type: "error",
           text1:
@@ -248,6 +322,7 @@ const [currentTime, setCurrentTime] = useState(Date.now());
       }
     } catch (error) {
       console.log("Bid Error:", error);
+      playSound("wrong");
       Toast.show({ type: "error", text1: "Something went wrong" });
     } finally {
       setActionLoading(false);
@@ -255,11 +330,23 @@ const [currentTime, setCurrentTime] = useState(Date.now());
   };
 
   const onBidPress = (amount) => {
+    if (
+      actionLoading ||
+      room?.status !== "playing" ||
+      room?.auctionStatus !== "bidding" ||
+      !room?.auctionEndsAt
+    ) {
+      return;
+    }
+
+    playSound("click");
+
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch (e) {
-      // haptics not available, ignore
+      // Haptics unavailable
     }
+
     handleBid(amount);
   };
 
@@ -288,7 +375,6 @@ const [currentTime, setCurrentTime] = useState(Date.now());
     return () => clearInterval(interval);
   }, [roomId, room?.status, room?.auctionStatus, room?.auctionEndsAt]);
 
-
   // Automatically start next item after result
   useEffect(() => {
     if (room?.status !== "playing") return;
@@ -300,7 +386,6 @@ const [currentTime, setCurrentTime] = useState(Date.now());
 
     return () => clearTimeout(timer);
   }, [roomId, room?.status, room?.auctionStatus, room?.currentItemIndex]);
-
   // Loading
   if (loading || authLoading || !user || !room) {
     return <Loader />;
