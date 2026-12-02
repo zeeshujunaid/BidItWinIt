@@ -1,27 +1,36 @@
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 
-// Local game sounds
-const players = {
-  click: createAudioPlayer(require("../../../assets/sounds/click.wav")),
+// Audio players are created only when needed
+let players = null;
 
-  gamebg: createAudioPlayer(require("../../../assets/sounds/gamebgsound.mp3")),
+const getPlayers = () => {
+  if (!players) {
+    players = {
+      click: createAudioPlayer(require("../../../assets/sounds/click.wav")),
 
-  coins: createAudioPlayer(require("../../../assets/sounds/winning.wav")),
+      gamebg: createAudioPlayer(
+        require("../../../assets/sounds/gamebgsound.mp3"),
+      ),
 
-  wrong: createAudioPlayer(require("../../../assets/sounds/wrong.wav")),
+      coins: createAudioPlayer(require("../../../assets/sounds/winning.wav")),
 
-  gavel: createAudioPlayer(require("../../../assets/sounds/gavel.mp3")),
+      wrong: createAudioPlayer(require("../../../assets/sounds/wrong.wav")),
 
-  background: createAudioPlayer(
-    require("../../../assets/sounds/casino-bg.mp3"),
-  ),
+      gavel: createAudioPlayer(require("../../../assets/sounds/gavel.mp3")),
+
+      background: createAudioPlayer(
+        require("../../../assets/sounds/casino-bg.mp3"),
+      ),
+    };
+  }
+
+  return players;
 };
 
 let soundEnabled = true;
 let musicEnabled = true;
 let audioInitialized = false;
 
-// Initialize audio
 // Initialize audio
 export const initializeSounds = async () => {
   if (audioInitialized) return;
@@ -32,15 +41,18 @@ export const initializeSounds = async () => {
       interruptionMode: "mixWithOthers",
     });
 
-    players.background.loop = true;
-    players.background.volume = 0.2;
+    const audioPlayers = getPlayers();
 
-    players.gamebg.loop = true;
-    players.gamebg.volume = 0.08; // Very light background music
+    audioPlayers.background.loop = true;
+    audioPlayers.background.volume = 0.03;
+
+    audioPlayers.gamebg.loop = true;
+    audioPlayers.gamebg.volume = 0.03;
 
     audioInitialized = true;
   } catch (error) {
     console.log("Audio initialization error:", error);
+    throw error;
   }
 };
 
@@ -51,33 +63,42 @@ export const playGameBackground = async () => {
   try {
     await initializeSounds();
 
-    players.gamebg.volume = 0.03;
-    players.gamebg.play();
+    const audioPlayers = getPlayers();
+
+    audioPlayers.gamebg.volume = 0.03;
+    audioPlayers.gamebg.play();
   } catch (error) {
     console.log("Game background error:", error);
   }
 };
 
+// Stop game background music
 export const stopGameBackground = async () => {
   try {
-    players.gamebg.pause();
-    await players.gamebg.seekTo(0);
+    await initializeSounds();
+
+    const audioPlayers = getPlayers();
+
+    audioPlayers.gamebg.pause();
+    await audioPlayers.gamebg.seekTo(0);
   } catch (error) {
     console.log("Game background stop error:", error);
   }
 };
 
-// Play sound effect
-// Play sound effect
+// Play sound effects
 export const playSound = async (name) => {
   if (!soundEnabled) return;
 
-  const player = players[name];
-
-  if (!player || name === "background") return;
-
   try {
     await initializeSounds();
+
+    const audioPlayers = getPlayers();
+    const player = audioPlayers[name];
+
+    if (!player || name === "background" || name === "gamebg") {
+      return;
+    }
 
     player.pause();
     await player.seekTo(0);
@@ -87,25 +108,31 @@ export const playSound = async (name) => {
   }
 };
 
-// Background music
+// Main background music
 export const playBackgroundMusic = async () => {
   if (!musicEnabled) return;
 
   try {
     await initializeSounds();
 
-    players.background.volume = 0.2;
-    players.background.play();
+    const audioPlayers = getPlayers();
+
+    audioPlayers.background.volume = 0.03;
+    audioPlayers.background.play();
   } catch (error) {
     console.log("Background music error:", error);
   }
 };
 
-// Stop background music
+// Stop main background music
 export const stopBackgroundMusic = async () => {
   try {
-    players.background.pause();
-    await players.background.seekTo(0);
+    await initializeSounds();
+
+    const audioPlayers = getPlayers();
+
+    audioPlayers.background.pause();
+    await audioPlayers.background.seekTo(0);
   } catch (error) {
     console.log("Music stop error:", error);
   }
@@ -124,5 +151,48 @@ export const setMusicEnabled = (enabled) => {
     playBackgroundMusic();
   } else {
     stopBackgroundMusic();
+    stopGameBackground();
+  }
+};
+
+// Switch to game music
+export const switchToGameMusic = async () => {
+  if (!musicEnabled) return;
+
+  try {
+    await initializeSounds();
+
+    const audioPlayers = getPlayers();
+
+    // Stop main app music
+    audioPlayers.background.pause();
+    await audioPlayers.background.seekTo(0);
+
+    // Play game music
+    audioPlayers.gamebg.volume = 0.03;
+    audioPlayers.gamebg.play();
+  } catch (error) {
+    console.log("Game music switch error:", error);
+  }
+};
+
+// Return to main app music
+export const switchToMainMusic = async () => {
+  try {
+    await initializeSounds();
+
+    const audioPlayers = getPlayers();
+
+    // Stop game music
+    audioPlayers.gamebg.pause();
+    await audioPlayers.gamebg.seekTo(0);
+
+    // Resume main music
+    if (musicEnabled) {
+      audioPlayers.background.volume = 0.03;
+      audioPlayers.background.play();
+    }
+  } catch (error) {
+    console.log("Main music switch error:", error);
   }
 };

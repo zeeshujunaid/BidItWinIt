@@ -37,6 +37,8 @@ import {
   playSound,
   playBackgroundMusic,
   stopBackgroundMusic,
+  switchToGameMusic,
+  switchToMainMusic,
   playGameBackground,
   stopGameBackground,
 } from "./utils/soundManager";
@@ -76,17 +78,17 @@ export default function Game() {
   useRoomPresence(roomId, user?.uid, { removeDisconnected: true });
   useSaveCoins(room, user);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (room?.status !== "playing") return;
+ useFocusEffect(
+   useCallback(() => {
+     if (room?.status !== "playing") return;
 
-      playGameBackground();
+     switchToGameMusic();
 
-      return () => {
-        stopGameBackground();
-      };
-    }, [room?.status]),
-  );
+     return () => {
+       switchToMainMusic();
+     };
+   }, [room?.status]),
+ );
 
   useEffect(() => {
     let active = true;
