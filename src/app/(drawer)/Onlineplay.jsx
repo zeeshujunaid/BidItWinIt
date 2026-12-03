@@ -21,6 +21,7 @@ import Loader from "../components/Loader";
 import { joinRoom } from "../Rooms/joinRoom";
 import { ROOM_NAMES } from "../Rooms/constants";
 import { cleanupStaleRoom, isRoomStale } from "../Rooms/cleanupRoom";
+import { playSound } from "../utils/soundManager";
 
 const COLORS = {
   bg: "#0B1020",
@@ -88,6 +89,7 @@ export default function OnlinePlay() {
     setJoiningRoom(roomId);
 
     try {
+      playSound("buttonclick");
       const result = await joinRoom(roomId, user);
 
       if (!result.ok) {

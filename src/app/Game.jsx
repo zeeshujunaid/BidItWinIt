@@ -35,12 +35,8 @@ import { useSaveCoins } from "./Hooks/useSaveCoins";
 import { useBlockBack } from "./Hooks/useBlockBack";
 import {
   playSound,
-  playBackgroundMusic,
-  stopBackgroundMusic,
   switchToGameMusic,
   switchToMainMusic,
-  playGameBackground,
-  stopGameBackground,
 } from "./utils/soundManager";
 
 const COLORS = {
@@ -210,7 +206,7 @@ export default function Game() {
 
     lastGavelSecond.current = remainingSeconds;
 
-    playSound("gavel");
+    playSound("startauction");
   }, [remainingSeconds, room?.auctionStatus]);
 
   // UI-only: last seconds of the auction
@@ -239,7 +235,6 @@ export default function Game() {
     ]).start();
   }, [currentBid]);
 
-  // Clapping sound only when an item is sold
   useEffect(() => {
     if (room?.auctionStatus !== "finished") return;
 

@@ -29,6 +29,18 @@ const getPlayers = () => {
       buttonclick:createAudioPlayer(
         require("../../../assets/sounds/allbuttonclick.mp3")
       ),
+
+      startauction: createAudioPlayer(
+        require("../../../assets/sounds/startauction.wav")
+      ),
+
+      leavebutton: createAudioPlayer(
+        require("../../../assets/sounds/leavebutton.mp3")
+      ),
+
+      paperclick:createAudioPlayer(
+        require("../../../assets/sounds/paperclick.wav")
+      ),
     };
   }
 
@@ -52,7 +64,7 @@ export const initializeSounds = async () => {
     const audioPlayers = getPlayers();
 
     audioPlayers.background.loop = true;
-    audioPlayers.background.volume = 0.02;
+    audioPlayers.background.volume = 0.01;
 
     audioPlayers.gamebg.loop = true;
     audioPlayers.gamebg.volume = 0.03;
@@ -125,7 +137,7 @@ export const playBackgroundMusic = async () => {
 
     const audioPlayers = getPlayers();
 
-    audioPlayers.background.volume = 0.02;
+    audioPlayers.background.volume = 0.01;
     audioPlayers.background.play();
   } catch (error) {
     console.log("Background music error:", error);
@@ -197,7 +209,7 @@ export const switchToMainMusic = async () => {
 
     // Resume main music
     if (musicEnabled) {
-      audioPlayers.background.volume = 0.02;
+      audioPlayers.background.volume = 0.01;
       audioPlayers.background.play();
     }
   } catch (error) {

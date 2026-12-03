@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { useAuth } from "../context/Authcontext";
 import { leaveRooms } from "../Rooms/leaveRooms";
+import { playSound } from "../utils/soundManager";
+
 export default function LeaveRoom({
   finalCoins,
   showCompleted = false,
@@ -26,10 +28,13 @@ export default function LeaveRoom({
   const handleLeaveRoom = () => {
     if (leaving || !user?.uid || !roomId) return;
 
+    playSound("leavebutton");
+
     Alert.alert("Leave Game", "Are you sure you want to leave?", [
       {
         text: "Cancel",
         style: "cancel",
+        
       },
       {
         text: "Leave",
@@ -37,10 +42,11 @@ export default function LeaveRoom({
 
         onPress: async () => {
           setLeaving(true);
+          playSound("leavebutton");
 
           try {
             const result = await leaveRooms(roomId, user.uid, finalCoins);
-
+            playSound("wrong");
             if (!result.ok) {
               Alert.alert(
                 "Cannot Leave Yet",

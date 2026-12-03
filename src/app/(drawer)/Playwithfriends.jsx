@@ -21,6 +21,7 @@ import Header from "../components/Header";
 import { db, firestore } from "../utils/Firebase";
 import { useAuth } from "../context/Authcontext";
 import { MAX_PLAYERS, ROOM_STATUS } from "../Rooms/constants";
+import { playSound } from "../utils/soundManager";
 
 const COLORS = {
   bg: "#0B1020",
@@ -74,6 +75,7 @@ export default function Playwithfriends() {
 
   // ---------- CREATE ROOM ----------
   const handleCreateRoom = async () => {
+    playSound("buttonclick");
     if (creating) return;
 
     if (!user?.uid) {
@@ -160,16 +162,19 @@ export default function Playwithfriends() {
 
   // ---------- JOIN ROOM (modal) ----------
   const handleJoinRoom = () => {
+    playSound("buttonclick");
     setCode("");
     setJoinVisible(true);
   };
 
   const closeJoin = () => {
+    playSound("wrong");
     if (joining) return;
     setJoinVisible(false);
   };
 
   const submitJoin = async () => {
+    playSound("buttonclick");
     if (joining) return;
 
     if (!user?.uid) {

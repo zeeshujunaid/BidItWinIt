@@ -11,6 +11,7 @@ import {
 } from "./constants";
 
 import { serverNow, waitForServerTime } from "../Hooks/serverTime";
+import { playSound } from "../utils/soundManager";
 
 // Returns:
 // { ok: true }
@@ -18,6 +19,7 @@ import { serverNow, waitForServerTime } from "../Hooks/serverTime";
 
 export async function startGame(roomId, uid) {
   try {
+    playSound("startauction");
     // 1. Server time initialize hone ka wait karo
     await waitForServerTime();
 
@@ -92,6 +94,7 @@ export async function startGame(roomId, uid) {
 
     return { ok: true };
   } catch (error) {
+    playSound("wrong");
     console.log("Start Game Error:", error);
 
     return { ok: false, reason: "cannot_start" };

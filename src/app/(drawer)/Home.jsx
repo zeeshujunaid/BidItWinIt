@@ -14,6 +14,7 @@ import * as Haptics from "expo-haptics";
 import Header from "../components/Header";
 import { useActiveRoomSync } from "../Hooks/useActiveRoomSync";
 import { useAuth } from "../context/Authcontext";
+import { playSound } from "../utils/soundManager";
 
 const COLORS = {
   bg: "#0B1020",
@@ -45,10 +46,12 @@ export default function Home() {
 
   const Router = useRouter();
   const handleFriends = () => {
+    playSound("paperclick");
     Router.replace("/Playwithfriends");
   };
 
   const handleOnline = () => {
+    playSound("paperclick");
     Router.replace("/Onlineplay");
   };
 

@@ -1,10 +1,16 @@
 import { Drawer } from "expo-router/drawer";
 import CustomDrawer from "../components/CustomDrawer";
+import { playSound } from "../utils/soundManager";
 
 export default function Layout() {
   return (
     <Drawer
       drawerContent={(props) => <CustomDrawer {...props} />}
+      screenListeners={{
+        drawerItemPress: () => {
+          playSound("buttonclick");
+        },
+      }}
       screenOptions={{
         headerShown: false,
         drawerType: "front",
