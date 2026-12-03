@@ -44,6 +44,14 @@ export default function Layout() {
           title: "Online Play",
         }}
       />
+
+      <Drawer.Screen
+        name="Settings"
+        options={{
+          drawerLabel: "Settings",
+          title: "Settings",
+        }}
+      />
     </Drawer>
   );
 }

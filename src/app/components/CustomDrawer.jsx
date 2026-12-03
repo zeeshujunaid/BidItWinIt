@@ -9,7 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, usePathname } from "expo-router";
 import { useAuth } from "../context/Authcontext";
-
+import { playSound } from "../utils/soundManager";
 const COLORS = {
   bg: "#0B1020",
   gold: "#FBBF24",
@@ -21,8 +21,8 @@ const MENU_ITEMS = [
   { label: "Home", icon: "home", path: "/Home" },
   { label: "Play with Friends", icon: "people", path: "/Playwithfriends" },
   { label: "Online Play", icon: "flash", path: "/Onlineplay" },
-  { label: "Leaderboard", icon: "trophy", path: null },
-  { label: "Settings", icon: "settings", path: null },
+  { label: "Settings", icon: "settings", path: "/Settings" },
+  { label: "Leaderboard", icon: "trophy", path: null},
 ];
 
 export default function CustomDrawer(props) {
@@ -111,9 +111,11 @@ export default function CustomDrawer(props) {
                 key={item.label}
                 activeOpacity={0.75}
                 onPress={() => {
+                    playSound("buttonclick");
                   if (item.path) {
                     go(item.path);
                   } else {
+                    playSound("wrong");
                     console.log(`${item.label} selected`);
                   }
                 }}
@@ -181,7 +183,7 @@ export default function CustomDrawer(props) {
           <Ionicons name="hammer" size={22} color={COLORS.gold} />
         </View>
 
-        <Text style={styles.version}>BID IT WIN IT • v1.0.0</Text>
+        <Text style={styles.version}>BID IT WIN IT • v2.0.0</Text>
       </View>
     </View>
   );
