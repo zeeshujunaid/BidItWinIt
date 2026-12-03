@@ -12,6 +12,10 @@ const getPlayers = () => {
         require("../../../assets/sounds/gamebgsound.mp3"),
       ),
 
+      win:createAudioPlayer(
+        require("../../../assets/sounds/winning.wav")
+      ),
+
       coins: createAudioPlayer(require("../../../assets/sounds/winning.wav")),
 
       wrong: createAudioPlayer(require("../../../assets/sounds/wrong.wav")),
@@ -20,6 +24,10 @@ const getPlayers = () => {
 
       background: createAudioPlayer(
         require("../../../assets/sounds/casino-bg.mp3"),
+      ),
+
+      buttonclick:createAudioPlayer(
+        require("../../../assets/sounds/allbuttonclick.mp3")
       ),
     };
   }
@@ -44,7 +52,7 @@ export const initializeSounds = async () => {
     const audioPlayers = getPlayers();
 
     audioPlayers.background.loop = true;
-    audioPlayers.background.volume = 0.03;
+    audioPlayers.background.volume = 0.02;
 
     audioPlayers.gamebg.loop = true;
     audioPlayers.gamebg.volume = 0.03;
@@ -117,7 +125,7 @@ export const playBackgroundMusic = async () => {
 
     const audioPlayers = getPlayers();
 
-    audioPlayers.background.volume = 0.03;
+    audioPlayers.background.volume = 0.02;
     audioPlayers.background.play();
   } catch (error) {
     console.log("Background music error:", error);
@@ -189,7 +197,7 @@ export const switchToMainMusic = async () => {
 
     // Resume main music
     if (musicEnabled) {
-      audioPlayers.background.volume = 0.03;
+      audioPlayers.background.volume = 0.02;
       audioPlayers.background.play();
     }
   } catch (error) {

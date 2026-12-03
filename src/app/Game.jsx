@@ -71,6 +71,7 @@ export default function Game() {
   const bidScale = useRef(new Animated.Value(1)).current;
   const timerScale = useRef(new Animated.Value(1)).current;
   const prevBid = useRef(0);
+  const previousBidSound = useRef(null);
 
   const previousResult = useRef(null);
   const lastGavelSecond = useRef(null);
@@ -78,17 +79,17 @@ export default function Game() {
   useRoomPresence(roomId, user?.uid, { removeDisconnected: true });
   useSaveCoins(room, user);
 
- useFocusEffect(
-   useCallback(() => {
-     if (room?.status !== "playing") return;
+  useFocusEffect(
+    useCallback(() => {
+      if (room?.status !== "playing") return;
 
-     switchToGameMusic();
+      switchToGameMusic();
 
-     return () => {
-       switchToMainMusic();
-     };
-   }, [room?.status]),
- );
+      return () => {
+        switchToMainMusic();
+      };
+    }, [room?.status]),
+  );
 
   useEffect(() => {
     let active = true;
@@ -108,6 +109,26 @@ export default function Game() {
       clearInterval(interval);
     };
   }, []);
+
+  // Play bid sound for ALL players when a new bid is accepted
+  useEffect(() => {
+    if (!room) return;
+
+    const latestBid = Number(room.currentBidPrice || 0);
+
+    // First room load: save initial bid without playing sound
+    if (previousBidSound.current === null) {
+      previousBidSound.current = latestBid;
+      return;
+    }
+
+    // Play only when the bid actually increases
+    if (latestBid > previousBidSound.current) {
+      playSound("click");
+    }
+
+    previousBidSound.current = latestBid;
+  }, [room?.currentBidPrice]);
 
   useEffect(() => {
     if (!room || !user?.uid) return;
@@ -230,8 +251,6 @@ export default function Game() {
 
     if (room.winnerId === user?.uid) {
       playSound("win");
-    } else if (room.winnerId) {
-      playSound("clap");
     }
   }, [room?.auctionStatus, room?.currentItemIndex, room?.winnerId]);
 
@@ -261,22 +280,6 @@ export default function Game() {
     return () => loop.stop();
   }, [isUrgent]);
 
-  // // Clock ticking during final 10 seconds
-  // useEffect(() => {
-  //   if (
-  //     room?.auctionStatus !== "bidding" ||
-  //     remainingSeconds > 10 ||
-  //     remainingSeconds <= 0
-  //   ) {
-  //     previousCountdownSecond.current = null;
-  //     return;
-  //   }
-
-  //   if (previousCountdownSecond.current !== remainingSeconds) {
-  //     previousCountdownSecond.current = remainingSeconds;
-  //     playSound("countdown");
-  //   }
-  // }, [remainingSeconds, room?.auctionStatus]);
 
   // Reset image error when item changes
   useEffect(() => {
