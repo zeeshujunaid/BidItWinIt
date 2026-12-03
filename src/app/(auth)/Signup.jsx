@@ -24,6 +24,8 @@ import { createUserWithEmailAndPassword, deleteUser } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { auth, firestore } from "../utils/Firebase";
 import { File } from "expo-file-system";
+import { playSound } from "../utils/soundManager";
+
 
 const COLORS = {
   bg: "#0B1020",
@@ -100,6 +102,7 @@ export default function Signup() {
 
   const PickCustomImage = async () => {
     try {
+      playSound("buttonclick");
       const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -163,6 +166,7 @@ export default function Signup() {
   };
 
   const HandleSignup = async () => {
+    playSound("buttonclick");
     if (!name.trim()) {
       Toast.show({
         type: "error",

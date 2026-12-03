@@ -4,6 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 
 import { auth, firestore } from "../utils/Firebase";
+import { playSound } from "../utils/soundManager";
 
 const AuthContext = createContext(null);
 
@@ -65,6 +66,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = async () => {
+    playSound("leavebutton");
     await signOut(auth);
   };
 

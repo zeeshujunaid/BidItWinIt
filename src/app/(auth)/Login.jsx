@@ -20,6 +20,7 @@ import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import Loader from "../components/Loader";
 import { auth } from "../utils/Firebase";
+import { playSound } from "../utils/soundManager";
 
 const COLORS = {
   bg: "#0B1020",
@@ -93,6 +94,7 @@ export default function Login() {
   }, [activityFade]);
 
   const handleLogin = async () => {
+        playSound("buttonclick");
     if (!email.trim() || !password) {
       Toast.show({
         type: "error",
